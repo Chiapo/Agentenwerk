@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>Agentenwerk</title>
+<style>
+  body { margin: 0; background: #000; overflow: hidden; }
+  canvas#bild { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  /* Der obere Rand dient als unsichtbare Titelleiste zum Verschieben. */
+  #fehler { position: fixed; left: 24px; right: 24px; top: 48px; color: #f3e3c0; font: 16px/1.5 'Segoe UI', sans-serif; }
+  #griff { position: fixed; left: 8px; right: 8px; top: 6px; height: 34px; -webkit-app-region: drag; }
+  #knoepfe { position: fixed; right: 14px; top: 8px; display: flex; gap: 2px; padding: 2px; background: #15101c; border: 1px solid #6d4157; opacity: 0; transition: opacity .15s; -webkit-app-region: no-drag; }
+  body.wach #knoepfe, #knoepfe:focus-within { opacity: 1; }
+  #knoepfe button { width: 34px; height: 24px; padding: 0; border: 0; background: transparent; color: #f3e3c0; cursor: pointer; }
+  #knoepfe button:hover { background: #41304f; }
+  #knoepfe button[data-tat="zu"]:hover { background: #c9302c; color: #fff; }
+  #knoepfe button:focus-visible { outline: 2px solid #ffb14a; }
+  #knoepfe svg { display: block; margin: auto; fill: currentColor; shape-rendering: crispEdges; }
+</style>
+</head>
+<body>
+<canvas id="bild"></canvas>
+<div id="griff"></div>
+<div id="knoepfe">
+  <button type="button" data-tat="menue" aria-label="Einstellungen" title="Einstellungen"><svg width="12" height="12"><path d="M0 1h12v2H0zM0 5h12v2H0zM0 9h12v2H0z"/></svg></button>
+  <button type="button" data-tat="klein" aria-label="Minimieren" title="Minimieren"><svg width="12" height="12"><path d="M1 9h10v2H1z"/></svg></button>
+  <button type="button" data-tat="gross" aria-label="Maximieren" title="Maximieren"><svg width="12" height="12"><path d="M1 1h10v10H1zM3 4v5h6V4z" fill-rule="evenodd"/></svg></button>
+  <button type="button" data-tat="zu" aria-label="Schließen" title="Schließen"><svg width="12" height="12"><path d="M1 1h2v2H1zM3 3h2v2H3zM5 5h2v2H5zM7 7h2v2H7zM9 9h2v2H9zM9 1h2v2H9zM7 3h2v2H7zM3 7h2v2H3zM1 9h2v2H1z"/></svg></button>
+</div>
+<script src="font.js"></script>
+<script src="crt.js"></script>
+<script src="pixel.js"></script>
+<script src="daten.js"></script>
+<script src="rahmen.js"></script>
+<script src="schacht.js"></script>
+</body>
+</html>

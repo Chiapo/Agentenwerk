@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agentenwerk: 4 Entwürfe</title>
+<style>
+  :root { --wand: #2e3a38; --wand-hell: #3b4a47; --papier: #ece6d2; --tinte: #1c2322; --leise: #a9b8b2; --lack: #e0a02e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--wand); color: var(--papier); font: 16px/1.5 Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif; }
+  main { max-width: 1500px; margin: 0 auto; padding: 28px clamp(16px, 3vw, 44px) 40px; }
+  h1 { font-size: 34px; font-weight: 600; font-stretch: condensed; line-height: 1.1; margin: 0 0 6px; }
+  .intro { margin: 0 0 26px; color: var(--leise); max-width: 62ch; }
+  .wand { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 30px 32px; }
+  .geraet { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .bild { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 7px #1f2726, 0 14px 0 -2px #232c2a; }
+  .bild iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+  .geraet:hover .bild, .geraet:focus-visible .bild { box-shadow: 0 0 0 7px var(--lack), 0 14px 0 -2px #232c2a; }
+  .geraet:focus-visible { outline: none; }
+  .schild { display: flex; gap: 14px; align-items: baseline; margin-top: 26px; }
+  .nr { font-size: 26px; font-weight: 700; color: var(--lack); line-height: 1; }
+  .name { font-size: 21px; font-weight: 600; line-height: 1.2; }
+  .text { display: block; margin-top: 3px; color: var(--leise); max-width: 58ch; }
+  #gross { position: fixed; inset: 0; background: #000; display: none; }
+  #gross.offen { display: block; }
+  #gross iframe { width: 100%; height: 100%; border: 0; display: block; }
+  #leiste { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px; background: #1f2726; border-radius: 8px; opacity: .35; transition: opacity .15s; }
+  #leiste:hover, #leiste:focus-within { opacity: 1; }
+  #leiste button { min-width: 38px; height: 32px; padding: 0 12px; border: 0; border-radius: 5px; background: transparent; color: var(--papier); font: inherit; cursor: pointer; }
+  #leiste button:hover { background: var(--wand-hell); }
+  #leiste button[aria-pressed="true"] { background: var(--lack); color: var(--tinte); }
+  #leiste button:focus-visible { outline: 2px solid var(--papier); outline-offset: 1px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Welche Fabrik soll es werden?</h1>
+  <p class="intro">Alle vier laufen mit denselben Beispieldaten. Klick auf einen Bildschirm, um ihn groß zu sehen.</p>
+  <div class="wand" id="wand"></div>
+</main>
+<div id="gross" role="dialog" aria-label="Entwurf in voller Größe">
+  <iframe title="Entwurf"></iframe>
+  <div id="leiste"></div>
+</div>
+<script>
+  const ENTWUERFE = [
+    ['v1-giesserei', 'Gießerei', 'Schräg von oben. Jedes Projekt ist eine Halle, Subagents arbeiten an Maschinen und schicken Pakete zum Ofen.'],
+    ['v2-schacht', 'Schacht', 'Querschnitt durch ein Bergwerk. Jedes Projekt ist ein Stockwerk, Subagents laufen zur passenden Station.'],
+    ['v3-leitstand', 'Leitstand', 'Leuchtende Linien in 3D. Jedes Projekt ist ein Kühlturm, Subagents stehen im Kreis darum. Mit der Maus drehbar.'],
+    ['v4-textmodus', 'Textmodus', 'DOS-Rechner aus Zeichen. Jedes Projekt ist ein Fenster mit Hochofen, jeder Subagent eine eigene Kachel.'],
+  ];
+  const wand = document.getElementById('wand'), gross = document.getElementById('gross'), rahmen = gross.querySelector('iframe'), leiste = document.getElementById('leiste');
+  let zuletzt = null;
+  const vorschau = an => document.querySelectorAll('.bild iframe').forEach(f => { f.src = an ? f.dataset.src : 'about:blank'; });
+
+  function zeige(i) {
+    gross.classList.add('offen'); document.body.style.overflow = 'hidden'; vorschau(false);
+    rahmen.src = ENTWUERFE[i][0] + '.html';
+    [...leiste.children].forEach((b, k) => b.setAttribute('aria-pressed', String(k - 1 === i)));
+    rahmen.focus();
+  }
+  function zurueck() { if (!gross.classList.contains('offen')) return; gross.classList.remove('offen'); document.body.style.overflow = ''; rahmen.src = 'about:blank'; vorschau(true); if (zuletzt) zuletzt.focus(); }
+
+  ENTWUERFE.forEach(([datei, name, text], i) => {
+    const b = document.createElement('button');
+    b.className = 'geraet'; b.type = 'button';
+    b.innerHTML = `<span class="bild" style="display:block"><iframe tabindex="-1" aria-hidden="true" data-src="${datei}.html?preview"></iframe></span><span class="schild"><span class="nr">${i + 1}</span><span><span class="name">${name}</span><span class="text">${text}</span></span></span>`;
+    b.onclick = () => { zuletzt = b; zeige(i); };
+    wand.append(b);
+  });
+  const knopf = (text, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.onclick = fn; leiste.append(b); };
+  knopf('Übersicht', zurueck);
+  ENTWUERFE.forEach(([, name], i) => knopf(i + 1 + ' ' + name, () => zeige(i)));
+  addEventListener('message', e => { if (e.data === 'zurueck' && e.source === rahmen.contentWindow) zurueck(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') zurueck(); });
+  vorschau(true);
+</script>
+</body>
+</html>

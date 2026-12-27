@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agentenwerk: Entwurf Schacht</title>
+<style>
+  :root { --grund: #1f2726; --hell: #3b4a47; --papier: #ece6d2; --leise: #a9b8b2; --lack: #e0a02e; --tinte: #1c2322; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; display: grid; grid-template-rows: 1fr auto; background: #000; color: var(--papier); font: 15px/1.4 Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif; }
+  iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .leiste { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; padding: 8px 16px; background: var(--grund); }
+  fieldset { display: flex; align-items: center; gap: 3px; margin: 0; padding: 0; border: 0; }
+  legend { float: left; margin-right: 8px; padding: 0; color: var(--leise); }
+  button, .leiste a { height: 32px; padding: 0 12px; border: 0; border-radius: 5px; background: transparent; color: var(--papier); font: inherit; cursor: pointer; }
+  button:hover { background: var(--hell); }
+  button[aria-pressed="true"] { background: var(--lack); color: var(--tinte); }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--papier); outline-offset: 1px; }
+  .leiste a { margin-left: auto; line-height: 32px; color: var(--leise); text-underline-offset: 3px; }
+</style>
+</head>
+<body>
+<iframe id="bild" title="Entwurf Schacht"></iframe>
+<div class="leiste">
+  <fieldset id="fall"><legend>Testfall</legend></fieldset>
+  <fieldset id="roehre"><legend>Röhreneffekt</legend></fieldset>
+  <a href="vergleich.html">Alle 4 Entwürfe</a>
+</div>
+<script>
+  const bild = document.getElementById('bild');
+  let staerke = 1;
+  const senden = () => bild.contentWindow.postMessage({ roehre: staerke }, '*');
+  function gruppe(id, werte, start, fn) {
+    const feld = document.getElementById(id);
+    for (const [wert, text] of werte) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = text; b.setAttribute('aria-pressed', String(wert === start));
+      b.onclick = () => { feld.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); fn(wert); };
+      feld.append(b);
+    }
+  }
+  bild.addEventListener('load', senden);
+  gruppe('fall', [['normal', 'Normal'], ['viel', 'Viel los'], ['leer', 'Nichts los']], 'normal', f => { bild.src = 'schacht.html?fall=' + f; });
+  gruppe('roehre', [[1, 'Stark'], [.5, 'Leicht'], [0, 'Aus']], 1, k => { staerke = k; senden(); });
+  bild.src = 'schacht.html?fall=normal';
+</script>
+</body>
+</html>

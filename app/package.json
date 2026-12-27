@@ -1,0 +1,16 @@
+{
+  "name": "agentenwerk",
+  "productName": "Agentenwerk",
+  "version": "1.3.0",
+  "description": "Zeigt laufende Claude-Code-Agents als Retro-Fabrik",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "bauen": "node werkzeug/bauen.js"
+  },
+  "devDependencies": {
+    "electron": "45.8.2"
+  }
+}
