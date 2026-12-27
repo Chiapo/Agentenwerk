@@ -30,7 +30,16 @@ A Windows app that shows what your Claude Code agents are doing right now. As a 
 
 The app follows your Windows language: German on German systems, English everywhere else. You can change it in the settings.
 
-## Getting started
+## Install
+
+1. [Download Agentenwerk-Setup.exe](https://github.com/Chiapo/Agentenwerk/releases/latest/download/Agentenwerk-Setup.exe) (146 MB, for 64-bit Windows 10 and 11)
+2. Double-click it, then "Install". No administrator rights needed.
+
+The file is not signed, so Windows will probably show a warning. Choose "More info" and "Run anyway" to continue. If you would rather not, you can build the app yourself. The checksum is listed with the [release](https://github.com/Chiapo/Agentenwerk/releases/latest).
+
+You can remove it in the Windows settings like any other program.
+
+## Build it yourself
 
 You need Windows and [Node.js](https://nodejs.org).
 

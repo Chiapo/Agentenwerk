@@ -30,7 +30,16 @@ Eine Windows-App, die zeigt, was deine Claude-Code-Agents gerade tun. Als Retro-
 
 Die App folgt der Sprache von Windows: Deutsch auf deutschen Systemen, sonst Englisch. In den Einstellungen kannst du das ändern.
 
-## Starten
+## Installieren
+
+1. [Agentenwerk-Setup.exe herunterladen](https://github.com/Chiapo/Agentenwerk/releases/latest/download/Agentenwerk-Setup.exe) (146 MB, für Windows 10 und 11 mit 64 Bit)
+2. Doppelklick, dann „Installieren“. Administratorrechte sind nicht nötig.
+
+Die Datei ist nicht signiert, deshalb warnt Windows vermutlich beim Start. Über „Weitere Informationen“ und „Trotzdem ausführen“ geht es weiter. Wenn du das nicht möchtest, kannst du die App auch selbst bauen. Die Prüfsumme steht beim [Release](https://github.com/Chiapo/Agentenwerk/releases/latest).
+
+Entfernen geht wie bei jedem anderen Programm über die Windows-Einstellungen.
+
+## Selbst bauen
 
 Du brauchst Windows und [Node.js](https://nodejs.org).
 
