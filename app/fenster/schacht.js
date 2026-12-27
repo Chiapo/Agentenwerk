@@ -1,6 +1,6 @@
 (() => {
   const { rect: R, disc, line, poly, canvas, Light, robot, outlined, type } = Px;
-  const F = PixelFont.draw;
+  const F = PixelFont.draw, { txt } = Sprache;
   const STATIONS = ['lesen', 'schreiben', 'befehl', 'netz'];
   const LAMP = { lesen: '#ffd58a', schreiben: '#ffe2b0', befehl: '#ffb070', netz: '#8fe6d8' };
   const ROOMS = [
@@ -336,24 +336,24 @@
         const sign = wrap(f.p.title, 94), sh = sign.length * 9 + 2, onSign = app.hover === m.id && app.hoverTat === 'chat';
         if (chat) hit(X0 + 3, f.y + 10, 102, sh, m, chat);
         if (wait && chat && !f.p.subs.length) {
-          const l1 = m.text[0].toUpperCase() + m.text.slice(1), w = Math.min(stW * 2 - 20, Math.max(PixelFont.width(l1), PixelFont.width('Klick öffnet den Chat')) + 22), x = X0 + CABIN + 8;
+          const l1 = m.text[0].toUpperCase() + m.text.slice(1), w = Math.min(stW * 2 - 20, Math.max(PixelFont.width(l1), PixelFont.width(txt('Klick öffnet den Chat'))) + 22), x = X0 + CABIN + 8;
           hit(x, f.y + 12, w, 22, m, chat);
           over.push(() => {
             R(g, x, f.y + 12, w, 22, onSign ? '#ffffff' : '#15101c'); R(g, x + 1, f.y + 13, w - 2, 20, Math.sin(t * 5) > 0 ? '#c9302c' : '#a32a2c');
-            F(g, l1, x + 6, f.y + 15, '#ffffff', { max: w - 12 }); F(g, 'Klick öffnet den Chat', x + 6, f.y + 24, '#ffd0c0');
+            F(g, l1, x + 6, f.y + 15, '#ffffff', { max: w - 12 }); F(g, txt('Klick öffnet den Chat'), x + 6, f.y + 24, '#ffd0c0');
           });
         }
         over.push(() => {
           R(g, X0 + 3, f.y + 10, 102, sh, onSign ? '#ffffff' : '#15101c'); R(g, X0 + 4, f.y + 11, 100, sh - 2, wait ? '#c9302c' : on ? '#f3e3c0' : done ? '#8fc777' : '#8d8398');
           sign.forEach((s, i) => F(g, s, X0 + 54, f.y + 12 + i * 9, wait ? '#ffffff' : '#2a1a24', { align: 'center' }));
           if (!on) {
-            R(g, X0 + 48, y - 30, 54, 17, '#1a1c38'); F(g, done ? 'fertig' : 'ruht', X0 + 50, y - 26, done ? '#a5e08c' : '#7f86c8');
-            F(g, done ? 'fertig, du bist dran' : Daten.idle(f.p), stationX(0) + stW / 2, f.y + 13, done ? '#b9f0a0' : '#a79fce', { align: 'center' });
+            R(g, X0 + 48, y - 30, 54, 17, '#1a1c38'); F(g, done ? txt('fertig') : txt('ruht'), X0 + 50, y - 26, done ? '#a5e08c' : '#7f86c8');
+            F(g, done ? txt('fertig, du bist dran') : Daten.idle(f.p), stationX(0) + stW / 2, f.y + 13, done ? '#b9f0a0' : '#a79fce', { align: 'center' });
             if (!done) for (let q = 0; q < 3; q++) { const u = (t * .28 + q / 3) % 1; g.globalAlpha = Math.sin(u * 3.14); F(g, u > .5 ? 'Z' : 'z', X0 + 32 + u * 12 + Math.sin(u * 7) * 2, y - 27 - u * (f.hh >= 72 ? 16 : 6), '#c3bdf0'); g.globalAlpha = 1; }
             return;
           }
           R(g, X0 + 48, y - 30, 54, 17, wait ? '#5a1218' : '#0f3d42');
-          F(g, m.tool || 'denkt', X0 + 50, y - 30, wait ? '#ffb0a0' : '#a8f5e2', { max: 50 });
+          F(g, m.tool || txt('denkt'), X0 + 50, y - 30, wait ? '#ffb0a0' : '#a8f5e2', { max: 50 });
           F(g, m.tool ? m.target : '.'.repeat(1 + Math.floor(t * 3) % 4), X0 + 50, y - 21, wait ? '#fff0e0' : '#5fc9b8', { max: 50 });
           if (f.gift) { const q = 1 - f.gift; parcel(g, DESK - 8 - q * 18, y - 13 - Math.sin(q * 3.1) * 9); g.globalAlpha = f.gift * .8; for (let k = 0; k < 6; k++) R(g, DESK - 10 + Math.cos(k + q * 2) * q * 20, y - 14 + Math.sin(k * 1.7) * q * 12, 1, 1, '#ffe08a'); g.globalAlpha = 1; }
         });
@@ -369,7 +369,7 @@
           light.g.globalCompositeOperation = 'source-over'; light.g.globalAlpha = 1; light.g.fillStyle = done ? '#7f9a72' : '#5a5586'; light.g.fillRect(X0, f.y, W, f.hh); light.g.globalCompositeOperation = 'lighter';
           if (chat) hit(X0, f.y + 2, x1 - X0, f.hh - 3, m, chat);
           if (f.hh >= SHUT - 2) over.push(() => {
-            const hot = app.hover === m.id && app.hoverTat === 'chat', yy = f.y + 6, right = hot ? 'Klick öffnet den Chat' : done ? 'fertig, du bist dran' : Daten.idle(f.p), rw = PixelFont.width(right), lamp = done ? 10 : 0;
+            const hot = app.hover === m.id && app.hoverTat === 'chat', yy = f.y + 6, right = hot ? txt('Klick öffnet den Chat') : done ? txt('fertig, du bist dran') : Daten.idle(f.p), rw = PixelFont.width(right), lamp = done ? 10 : 0;
             if (done) { R(g, X0 + 7, yy, 7, 7, '#15101c'); R(g, X0 + 8, yy + 1, 5, 5, Math.sin(t * 3) > -.4 ? '#b9f0a0' : '#5f9a4c'); }
             const tx = X0 + 8 + lamp, name = f.unten ? PixelFont.fit(f.p.name, 110) : '', nw = PixelFont.width(name), max = x1 - tx - rw - nw - 40, tw = Math.min(max, PixelFont.width(f.p.title));
             F(g, f.p.title, tx, yy, hot ? '#ffffff' : done ? '#e2ffd2' : '#c9c1ea', { max, shadow: '#15101c' }); F(g, name, tx + tw + 12, yy, T.l, { shadow: '#15101c' }); F(g, right, x1 - 8, yy, hot ? '#ffffff' : done ? '#b9f0a0' : '#8f87b8', { align: 'right', shadow: '#15101c' });
@@ -404,7 +404,7 @@
       R(g, X0 - 2, y - 1, x1 - X0 + 4, HEAD, '#100b18'); R(g, X0 - 1, y, x1 - X0 + 2, HEAD - 2, on.length ? T.d : T.b); R(g, X0 - 1, y, x1 - X0 + 2, 1, on.length ? T.l : T.d);
       for (let x = X0 + 4; x < x1; x += 16) if (x > X0 + PixelFont.width(f.p.name) + 14 && x < x1 - 150) R(g, x, y + 5, 2, 2, T.b);
       F(g, f.p.name, X0 + 6, y + 2, on.length ? '#fff6dc' : '#9f97c6', { shadow: '#15101c' });
-      const text = !on.length ? 'ruht' : (group.length > 1 ? on.length + ' von ' + group.length + ' Sitzungen aktiv' : !subs ? 'Hauptagent arbeitet allein' : subs === 1 ? '1 Subagent' : subs + ' Subagents');
+      const text = !on.length ? txt('ruht') : group.length > 1 ? txt('{an} von {alle} Sitzungen aktiv', { an: on.length, alle: group.length }) : !subs ? txt('Hauptagent arbeitet allein') : subs === 1 ? txt('1 Subagent') : txt('{n} Subagents', { n: subs });
       F(g, text, x1 - 8, y + 2, on.length ? '#f0dcb8' : '#7f77a8', { align: 'right' });
     });
   }
@@ -413,7 +413,7 @@
     const y = f.y - HEAD + 1, n = floors.filter(q => q.unten).length;
     over.push(() => {
       R(g, X0 - 2, y - 1, x1 - X0 + 4, HEAD, '#100b18'); R(g, X0 - 1, y, x1 - X0 + 2, HEAD - 2, '#2a2540'); R(g, X0 - 1, y, x1 - X0 + 2, 1, '#4a4268');
-      F(g, 'Ruhende Sitzungen', X0 + 6, y + 2, '#a79fce', { shadow: '#15101c' }); F(g, String(n), x1 - 8, y + 2, '#7f77a8', { align: 'right' });
+      F(g, txt('Ruhende Sitzungen'), X0 + 6, y + 2, '#a79fce', { shadow: '#15101c' }); F(g, String(n), x1 - 8, y + 2, '#7f77a8', { align: 'right' });
     });
   }
 
@@ -446,7 +446,7 @@
       const vs = [...views.values()].filter(v => v.f === f && (v.phase === 'floor' || v.phase === 'deliver') && v.x > X0 + CABIN - 4).sort((p, q) => p.x - q.x || p.a.id - q.a.id);
       if (!vs.length) continue;
       for (const v of vs) {
-        v.l1 = Daten.short(v.a.type); v.l2 = v.phase === 'deliver' ? 'fertig' : v.a.cat === 'wartet' ? 'wartet auf dich' : v.a.target;
+        v.l1 = Daten.short(v.a.type); v.l2 = v.phase === 'deliver' ? txt('fertig') : v.a.cat === 'wartet' ? txt('wartet auf dich') : v.a.target;
         v.lw = Math.max(PixelFont.width(v.l1), PixelFont.width(PixelFont.fit(v.l2, 78))) + 8;
       }
       const sum = q => q.reduce((s, v) => s + v.lw + 3, 0), two = sum(vs) > b - a;
@@ -477,7 +477,7 @@
     STATIONS.forEach((s, i) => {
       const spur = m.spuren[s]; if (!spur) return;
       const live = m.cat === s, tool = live ? m.tool : spur.tool, target = (live ? m.target : spur.target) || tool, ago = Daten.ago(spur.zeit / 1000);
-      const tw = PixelFont.width(tool), when = live ? '' : tw + PixelFont.width(ago) + 18 <= max ? ago : ago.slice(4), ww = live ? 10 : PixelFont.width(when);
+      const tw = PixelFont.width(tool), when = live ? '' : tw + PixelFont.width(ago) + 18 <= max ? ago : Daten.zeit(spur.zeit / 1000), ww = live ? 10 : PixelFont.width(when);
       const w = Math.min(max, Math.max(tw + ww + 18, PixelFont.width(target) + 10)), x = Math.round(stationX(i) + stW / 2 - w / 2), y = f.y + 12;
       hit(x, y, w, 20, m);
       over.push(() => {
@@ -494,30 +494,30 @@
     if (n.projects) for (const x of [259, 275]) if (Math.random() < .03 + n.subs * .008) puffs.push({ sky: true, x, y: TOP - 46, r: 2, life: 1, vx: 5 + Math.random() * 3, vy: -7, c: '#c08a90' });
     for (const p of puffs) if (p.sky) puff(c, p, dt);
     F(c, 'AGENTENWERK', 53, TOP - 50, '#5a1f2a', { scale: 2 }); F(c, 'AGENTENWERK', 52, TOP - 51, n.projects ? '#ffb14a' : '#9a6a52', { scale: 2 });
-    F(c, n.projects ? n.sessions + (n.sessions > 1 ? ' Sitzungen' : ' Sitzung') + ' aktiv' + (n.subs ? ', ' + n.subs + (n.subs === 1 ? ' Subagent' : ' Subagents') : '') : (Daten.state.problem ? 'Kein Signal' : 'Schichtende'), 54, TOP - 24, '#f3e3c0');
-    F(c, n.waiting ? n.waiting + (n.waiting > 1 ? ' warten' : ' wartet') + ' auf dich' + (n.done ? ', ' + n.done + ' fertig' : '') : n.done ? n.done + ' fertig, du bist dran' : n.projects ? 'Niemand wartet auf dich' : (Daten.state.problem ? 'Siehe Anzeige rechts' : 'Alle Projekte ruhen'), 54, TOP - 14, n.waiting ? '#ff8a7a' : n.done ? '#a5e08c' : '#a08ab0');
+    F(c, n.projects ? (n.sessions > 1 ? txt('{n} Sitzungen aktiv', { n: n.sessions }) : txt('1 Sitzung aktiv')) + (n.subs ? ', ' + (n.subs === 1 ? txt('1 Subagent') : txt('{n} Subagents', { n: n.subs })) : '') : Daten.state.problem ? txt('Kein Signal') : txt('Schichtende'), 54, TOP - 24, '#f3e3c0');
+    F(c, n.waiting ? (n.waiting > 1 ? txt('{n} warten auf dich', { n: n.waiting }) : txt('1 wartet auf dich')) + (n.done ? ', ' + txt('{n} fertig', { n: n.done }) : '') : n.done ? txt('{n} fertig, du bist dran', { n: n.done }) : n.projects ? txt('Niemand wartet auf dich') : Daten.state.problem ? txt('Siehe Anzeige rechts') : txt('Alle Projekte ruhen'), 54, TOP - 14, n.waiting ? '#ff8a7a' : n.done ? '#a5e08c' : '#a08ab0');
     const next = floors.find(f => f.p.active && f.p.main.cat === 'wartet') || floors.find(f => Daten.done(f.p)); if (next) app.hit(50, TOP - 17, 180, 12, next.p.main, next.p.chat ? 'chat' : '');
     mast = Math.max(0, mast - dt * 1.4);
     const mx = W - 268; R(c, mx - 1, TOP - 82, 3, 3, mast && Math.sin(t * 6) > 0 ? '#ff6a5a' : '#6a2a3a');
     if (mast) for (let k = 1; k < 4; k++) if (Math.floor(t * 5) % 4 >= k) for (const s of [-1, 1]) for (let q = -2; q <= 2; q++) R(c, mx + s * (3 + k * 4 - Math.abs(q)), TOP - 81 + q * k * .8, 1, 1, '#8fe6d8');
 
     const x = W - 243;
-    if (Daten.state.problem) { F(c, 'Störung', x, 20, '#ff8a7a'); F(c, Daten.state.problem, x, 38, '#c9b8cf', { max: 226 }); return; }
-    if (!fo) { F(c, 'Gerade arbeitet niemand.', x, 20, '#fff0d0'); F(c, 'Starte Claude Code in einem', x, 38, '#c9b8cf'); F(c, 'Projekt, dann geht hier Licht an.', x, 49, '#c9b8cf'); return; }
+    if (Daten.state.problem) { F(c, txt('Störung'), x, 20, '#ff8a7a'); F(c, Daten.state.problem, x, 38, '#c9b8cf', { max: 226 }); return; }
+    if (!fo) { F(c, txt('Gerade arbeitet niemand.'), x, 20, '#fff0d0'); F(c, txt('Starte Claude Code in einem'), x, 38, '#c9b8cf'); F(c, txt('Projekt, dann geht hier Licht an.'), x, 49, '#c9b8cf'); return; }
     const a = fo.agent, col = type(a.type).c[0];
     R(c, x - 4, 11, 232, 12, '#2c2032'); R(c, x, 14, 5, 5, col); F(c, a.title, x + 9, 13, '#fff0d0', { max: 212 });
-    F(c, a.main ? 'Hauptagent' : 'Subagent ' + a.type, x, 27, col, { max: 150 }); F(c, a.model, x + 222, 27, '#a99ab8', { align: 'right' });
+    F(c, a.main ? txt('Hauptagent') : txt('Subagent {typ}', { typ: a.type }), x, 27, col, { max: 150 }); F(c, a.model, x + 222, 27, '#a99ab8', { align: 'right' });
     F(c, Daten.doing(a), x, 39, a.cat === 'wartet' ? '#ff8a7a' : '#ffb14a', { max: 222 });
-    F(c, 'Projekt', x, 52, '#8a7a9a'); F(c, fo.project.name, x + 50, 52, '#f0e4cc', { max: 172 });
-    F(c, 'Laufzeit', x, 63, '#8a7a9a'); F(c, Daten.age(a), x + 50, 63, '#f0e4cc');
-    F(c, 'Kontext', x + 130, 63, '#8a7a9a'); F(c, Daten.kontext(a), x + 222, 63, '#f0e4cc', { align: 'right' });
+    F(c, txt('Projekt'), x, 52, '#8a7a9a'); F(c, fo.project.name, x + 50, 52, '#f0e4cc', { max: 172 });
+    F(c, txt('Laufzeit'), x, 63, '#8a7a9a'); F(c, Daten.age(a), x + 50, 63, '#f0e4cc');
+    F(c, txt('Kontext'), x + 130, 63, '#8a7a9a'); F(c, Daten.kontext(a), x + 222, 63, '#f0e4cc', { align: 'right' });
   }
 
   // Wartende außerhalb des Bildes melden sich am Rand, dazu eine Tiefenleiste, wenn der Schacht länger als das Bild ist.
   function edge(app, c, sy, sh, worldH) {
     for (const [up, y] of [[true, TOP + 3], [false, H - FOOT - 15]]) {
       const f = floors.find(q => q.p.active && q.p.main.cat === 'wartet' && (up ? q.walk < sy + 12 : q.y + 20 > sy + sh)); if (!f) continue;
-      const s = PixelFont.fit(f.p.title, 170) + ' wartet auf dich', w = PixelFont.width(s) + 22, x = Math.round(W / 2 - w / 2);
+      const s = txt('{titel} wartet auf dich', { titel: PixelFont.fit(f.p.title, 170) }), w = PixelFont.width(s) + 22, x = Math.round(W / 2 - w / 2);
       R(c, x, y, w, 13, '#15101c'); R(c, x + 1, y + 1, w - 2, 11, Math.sin(app.t * 6) > 0 ? '#d23a34' : '#a32a2c'); F(c, s, x + 16, y + 3, '#fff6ec');
       for (let k = 0; k < 4; k++) R(c, x + 7 - k, up ? y + 4 + k : y + 8 - k, k * 2 + 1, 1, '#fff6ec');
       app.hit(x, y, w, 13, f.p.main, f.p.chat ? 'chat' : '');
@@ -531,7 +531,7 @@
 
   function footer(app, c) {
     R(c, 0, H - FOOT, W, FOOT, '#100b18'); R(c, 0, H - FOOT, W, 1, '#6d4157');
-    const e = Daten.state.log[0], y = H - FOOT + 2, hint = app.hoverTat === 'chat' ? 'Klick öffnet den Chat' : !Daten.counts().sessions ? '' : app.selected ? 'Esc Kamera zurück' : cam.max > 4 ? 'Mausrad scrollen' : 'Klick folgt einem Agent', hx = W - 44 - PixelFont.width(hint);
+    const e = Daten.state.log[0], y = H - FOOT + 2, hint = app.hoverTat === 'chat' ? txt('Klick öffnet den Chat') : !Daten.counts().sessions ? '' : app.selected ? txt('Esc Kamera zurück') : cam.max > 4 ? txt('Mausrad scrollen') : txt('Klick folgt einem Agent'), hx = W - 44 - PixelFont.width(hint);
     F(c, hint, hx, y, '#8a7a9a');
     if (!e) return;
     let x = 44; x += F(c, Daten.ago(e.at), x, y, '#8a7a9a') + 8; x += F(c, e.project, x, y, '#f0e4cc') + 8; x += F(c, Daten.short(e.type), x, y, type(e.type).c[0]) + 8;

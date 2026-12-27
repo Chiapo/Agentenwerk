@@ -4,6 +4,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { promisify } = require('node:util');
 const execFile = promisify(require('node:child_process').execFile);
+const { txt } = require('./fenster/sprache.js');
 
 const MINUTE = 60_000;
 const ANFANG_MAX = 2 * 1024 * 1024;
@@ -37,7 +38,7 @@ function shellArt(befehl) {
   return ['schreiben', 'netz', 'befehl', 'lesen'].find(a => arten.has(a)) || 'befehl';
 }
 
-const WARTEGRUND = [[/input|elicitation/i, 'Frage', 'wartet auf deine Antwort'], [/permission|sandbox|approv/i, 'Freigabe', 'wartet auf Freigabe'], [/^/, 'Meldung', 'wartet auf dich']];
+const warteGrund = grund => /input|elicitation/i.test(grund) ? [txt('Frage'), txt('wartet auf deine Antwort')] : /permission|sandbox|approv/i.test(grund) ? [txt('Freigabe'), txt('wartet auf Freigabe')] : [txt('Meldung'), txt('wartet auf dich')];
 
 const ERSATZ = { '–': '-', '—': '-', '„': '"', '“': '"', '”': '"', '‚': "'", '‘': "'", '’': "'", '…': '...', '→': '>', '·': '-', '•': '-', '€': 'EUR' };
 
@@ -66,11 +67,11 @@ function beschreibeTool(name, input = {}) {
     return { cat: 'netz', tool: server, target: sauber(mcp[2].replace(/_/g, ' '), 40) };
   }
   let target = '';
-  if (name === 'Bash' || name === 'PowerShell') target = input.description || 'Befehl läuft';
+  if (name === 'Bash' || name === 'PowerShell') target = input.description || txt('Befehl läuft');
   else if (name === 'WebFetch') target = hostname(input.url);
   // Suchtexte bleiben draußen: Agents suchen auch nach Schlüsseln und Passwörtern.
-  else if (name === 'WebSearch') target = 'im Web';
-  else if (name === 'Grep') target = dateiname(input.path) || 'im Projekt';
+  else if (name === 'WebSearch') target = txt('im Web');
+  else if (name === 'Grep') target = dateiname(input.path) || txt('im Projekt');
   else if (name === 'Glob') target = input.pattern;
   else if (name === 'Agent' || name === 'Task') target = input.description;
   else if (name === 'Skill') target = input.skill;
@@ -86,11 +87,11 @@ function modellname(id) {
 }
 
 function projektname(cwd) {
-  if (/[\\/]scratch-workspaces[\\/]/.test(cwd)) return 'Ohne Ordner';
+  if (/[\\/]scratch-workspaces[\\/]/.test(cwd)) return txt('Ohne Ordner');
   const teile = String(cwd).split(/[\\/]/).filter(Boolean);
   const i = teile.indexOf('worktrees');
   if (i > 1 && teile[i - 1] === '.claude') return sauber(teile[i - 2], 24);
-  return sauber(teile.at(-1), 24) || 'Unbekannt';
+  return sauber(teile.at(-1), 24) || txt('Unbekannt');
 }
 
 const projektordner = cwd => String(cwd).replace(/[^a-zA-Z0-9]/g, '-');
@@ -176,7 +177,7 @@ class Protokoll {
   taetigkeit(jetzt) {
     const offen = [...this.offen.values()].at(-1);
     const t = offen || (this.letztes && jetzt - this.letztes.bis < NACHKLANG ? this.letztes : null);
-    if (!t) return { cat: 'denken', tool: '', target: 'denkt nach', text: 'denkt nach' };
+    if (!t) return { cat: 'denken', tool: '', target: txt('denkt nach'), text: txt('denkt nach') };
     return { cat: t.cat, tool: t.tool, target: t.target || t.tool, text: (t.tool + ' ' + t.target).trim() };
   }
 }
@@ -250,7 +251,7 @@ class Quelle {
     const ordner = path.join(this.wurzel, 'sessions');
     let namen;
     try { namen = (await fs.readdir(ordner)).filter(n => /^\d+\.json$/.test(n)); }
-    catch (e) { if (e.code === 'ENOENT') return { grund: 'Keine Claude-Code-Daten gefunden', projekte: [] }; throw e; }
+    catch (e) { if (e.code === 'ENOENT') return { grund: txt('Keine Claude-Code-Daten gefunden'), projekte: [] }; throw e; }
     const gelesen = await Promise.all(namen.map(async n => {
       try { const s = await jsonDatei(path.join(ordner, n)); this.sitzungen.set(n, s); return s; }
       catch (e) { if (!fluechtig(e)) throw e; return e.code === 'ENOENT' ? null : this.sitzungen.get(n) || null; }
@@ -259,7 +260,7 @@ class Quelle {
     let grund = '';
     const projekte = await Promise.all(aktive.map(async s => {
       try { const p = await this.sitzung(s, jetzt); this.letzte.set(s.sessionId, p); return p; }
-      catch (e) { console.error('Sitzung nicht lesbar:', e); grund = 'Eine Sitzung ist nicht lesbar: ' + (e.code || e.message); return this.letzte.get(s.sessionId); }
+      catch (e) { console.error('Sitzung nicht lesbar:', e); grund = txt('Eine Sitzung ist nicht lesbar: {grund}', { grund: e.code || e.message }); return this.letzte.get(s.sessionId); }
     }));
     this.aufraeumen(aktive, namen);
     return { grund, projekte: projekte.filter(Boolean) };
@@ -279,13 +280,13 @@ class Quelle {
     const wartet = s.status === 'waiting', arbeitet = s.status === 'busy';
     let tat;
     if (wartet) {
-      const [, tool, text] = WARTEGRUND.find(([muster]) => muster.test(s.waitingFor || '')), offen = [...p.offen.values()].at(-1);
-      const ziel = tool === 'Freigabe' && offen ? offen.target || offen.tool : '';
-      tat = { cat: 'wartet', tool, target: ziel || 'für dich', text: text + (ziel ? ': ' + ziel : '') };
+      const [tool, text] = warteGrund(s.waitingFor || ''), offen = [...p.offen.values()].at(-1);
+      const ziel = tool === txt('Freigabe') && offen ? offen.target || offen.tool : '';
+      tat = { cat: 'wartet', tool, target: ziel || txt('für dich'), text: text + (ziel ? ': ' + ziel : '') };
     } else if (arbeitet) tat = p.taetigkeit(jetzt);
-    else tat = { cat: 'denken', tool: 'Pause', target: 'Subagents', text: 'wartet auf Subagents' };
+    else tat = { cat: 'denken', tool: txt('Pause'), target: 'Subagents', text: txt('wartet auf Subagents') };
     return {
-      id: s.sessionId, chat: /^local_[A-Za-z0-9-]{1,64}$/.test(s.hostSessionId) ? s.hostSessionId : '', fertig: s.status === 'idle' && !!s.promptedAt, name: projektname(s.cwd), titel: sauber(s.name) || 'Ohne Titel', start: s.startedAt || 0,
+      id: s.sessionId, chat: /^local_[A-Za-z0-9-]{1,64}$/.test(s.hostSessionId) ? s.hostSessionId : '', fertig: s.status === 'idle' && !!s.promptedAt, name: projektname(s.cwd), titel: sauber(s.name) || txt('Ohne Titel'), start: s.startedAt || 0,
       aktiv: wartet || arbeitet || subs.length > 0, // Eine neue Sitzung ohne erste Nachricht hat noch keinen Status. Sie ruht seit ihrem Start.
       ruhtSeit: s.statusUpdatedAt || s.updatedAt || s.startedAt || jetzt,
       haupt: { ...tat, modell: modellname(p.modell), seit: (arbeitet || wartet) && s.promptedAt || s.statusUpdatedAt || jetzt, kontext: p.kontext, spuren: { ...p.spuren } }, subs,
@@ -320,7 +321,7 @@ class Quelle {
     const zuende = p.art === 'assistant' && p.stop === 'end_turn' && !p.offen.size;
     const verstummt = !p.offen.size && jetzt - p.mtime > 5 * MINUTE;
     if (zuende || verstummt || (still && ![...p.offen.values()].some(t => t.delegiert))) return null;
-    return { still, id: path.basename(datei, '.jsonl'), typ: sauber(meta.agentType, 24) || 'general-purpose', titel: sauber(meta.description) || 'Ohne Beschreibung', modell: modellname(p.modell || meta.model), seit: p.geboren, kontext: p.kontext, ...p.taetigkeit(jetzt) };
+    return { still, id: path.basename(datei, '.jsonl'), typ: sauber(meta.agentType, 24) || 'general-purpose', titel: sauber(meta.description) || txt('Ohne Beschreibung'), modell: modellname(p.modell || meta.model), seit: p.geboren, kontext: p.kontext, ...p.taetigkeit(jetzt) };
   }
 }
 

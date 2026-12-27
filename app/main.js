@@ -1,19 +1,20 @@
 const { app, BrowserWindow, Menu, dialog, ipcMain, screen, shell } = require('electron');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
-const { Quelle } = require('./quelle.js');
+const { Quelle } = require('./quelle.js'), Sprache = require('./fenster/sprache.js'), { txt } = Sprache;
 
 const demo = process.argv.find(a => a.startsWith('--demo'));
 const wurzel = process.env.AGENTENWERK_QUELLE || process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
-const quelle = demo ? new (require('./demo-quelle.js').DemoQuelle)(demo.split('=')[1] || 'normal') : new Quelle(wurzel);
-const STUFEN = [['Stark', 1], ['Leicht', .5], ['Aus', 0]];
+const neueQuelle = () => demo ? new (require('./demo-quelle.js').DemoQuelle)(demo.split('=')[1] || 'normal') : new Quelle(wurzel);
+const STUFEN = [1, .5, 0], stufenName = k => ({ 1: txt('Stark'), .5: txt('Leicht'), 0: txt('Aus') })[k];
 
-let fenster = null, einst = { roehre: 1, vorne: false, lage: null }, letzter = null;
+let fenster = null, quelle = null, einst = { roehre: 1, vorne: false, lage: null, sprache: 'auto' }, letzter = null;
 const einstDatei = () => path.join(app.getPath('userData'), 'einstellungen.json');
 
 function ladeEinstellungen() {
   let roh;
   try { roh = fs.readFileSync(einstDatei(), 'utf8'); } catch (e) { if (e.code === 'ENOENT') return; throw e; }
-  try { einst = { ...einst, ...JSON.parse(roh) }; }
+  // Vor 1.4 gab es nur Deutsch. Wer die App schon benutzt, behält es beim Update.
+  try { einst = { ...einst, sprache: 'de', ...JSON.parse(roh) }; }
   catch (e) { console.error('Einstellungen sind beschädigt, es gelten die Standardwerte:', e.message); fs.renameSync(einstDatei(), einstDatei() + '.defekt'); }
 }
 function sichere(neu) {
@@ -31,15 +32,23 @@ function startLage() {
 
 const setzeRoehre = k => { sichere({ roehre: k }); fenster.webContents.send('roehre', k); };
 const setzeVorne = an => { sichere({ vorne: an }); fenster.setAlwaysOnTop(an); };
+// getLocale ist die Anzeigesprache von Windows. Die Sprachliste kann davon abweichen.
+const sprache = () => einst.sprache === 'auto' ? /^de\b/i.test(app.getLocale()) ? 'de' : 'en' : einst.sprache;
+// Die Quelle merkt sich fertige Texte. Nach einem Sprachwechsel fängt sie deshalb neu an.
+function ladeSprache() { Sprache.setze(sprache()); quelle = neueQuelle(); letzter = null; }
+const ladeSeite = () => fenster.loadFile(path.join(__dirname, 'fenster', 'index.html'), { query: { sprache: sprache() } });
+const setzeSprache = s => { sichere({ sprache: s }); ladeSprache(); ladeSeite(); };
 function menue() {
   const vorlage = [
-    { label: 'Röhreneffekt', submenu: STUFEN.map(([label, k]) => ({ label, type: 'radio', checked: einst.roehre === k, click: () => setzeRoehre(k) })) },
-    { label: 'Immer im Vordergrund', type: 'checkbox', checked: einst.vorne, click: m => setzeVorne(m.checked) },
-    { label: 'Vollbild', accelerator: 'F11', registerAccelerator: false, type: 'checkbox', checked: fenster.isFullScreen(), click: () => tat.vollbild() },
+    { label: txt('Röhreneffekt'), submenu: STUFEN.map(k => ({ label: stufenName(k), type: 'radio', checked: einst.roehre === k, click: () => setzeRoehre(k) })) },
+    { label: txt('Immer im Vordergrund'), type: 'checkbox', checked: einst.vorne, click: m => setzeVorne(m.checked) },
+    { label: txt('Vollbild'), accelerator: 'F11', registerAccelerator: false, type: 'checkbox', checked: fenster.isFullScreen(), click: () => tat.vollbild() },
   ];
   // Im Entwicklungsmodus würde sonst die nackte electron.exe in den Autostart eingetragen.
-  if (app.isPackaged) vorlage.push({ label: 'Mit Windows starten', type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin, click: m => app.setLoginItemSettings({ openAtLogin: m.checked }) });
-  vorlage.push({ type: 'separator' }, { label: 'Beenden', click: () => app.quit() });
+  if (app.isPackaged) vorlage.push({ label: txt('Mit Windows starten'), type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin, click: m => app.setLoginItemSettings({ openAtLogin: m.checked }) });
+  // Zweisprachig, damit man aus der falschen Sprache wieder herausfindet.
+  vorlage.push({ label: 'Sprache / Language', submenu: [[txt('Automatisch'), 'auto'], ['Deutsch', 'de'], ['English', 'en']].map(([label, s]) => ({ label, type: 'radio', checked: einst.sprache === s, click: () => setzeSprache(s) })) });
+  vorlage.push({ type: 'separator' }, { label: txt('Beenden'), click: () => app.quit() });
   Menu.buildFromTemplate(vorlage).popup({ window: fenster });
 }
 const tat = {
@@ -47,7 +56,7 @@ const tat = {
   gross: () => fenster.isFullScreen() ? fenster.setFullScreen(false) : fenster.isMaximized() ? fenster.unmaximize() : fenster.maximize(),
   vollbild: () => fenster.setFullScreen(!fenster.isFullScreen()),
   fenster: () => { if (fenster.isFullScreen()) fenster.setFullScreen(false); },
-  roehre: () => { const i = STUFEN.findIndex(([, k]) => k === einst.roehre); setzeRoehre(STUFEN[(i + 1) % STUFEN.length][1]); },
+  roehre: () => { setzeRoehre(STUFEN[(STUFEN.indexOf(einst.roehre) + 1) % STUFEN.length]); },
 };
 
 // Die Adresse entsteht nur hier und nur aus einer geprüften Kennung, die Anzeige nennt bloß die Sitzung.
@@ -57,13 +66,13 @@ async function oeffneChat(id) {
   const url = 'claude://code/continue?session=' + p.chat;
   if (demo) { console.log('Demo, würde öffnen:', url); return; }
   try { await shell.openExternal(url); }
-  catch (e) { console.error(e); dialog.showMessageBox(fenster, { type: 'error', title: 'Agentenwerk', message: 'Der Chat lässt sich nicht öffnen.', detail: e.message }); }
+  catch (e) { console.error(e); dialog.showMessageBox(fenster, { type: 'error', title: 'Agentenwerk', message: txt('Der Chat lässt sich nicht öffnen.'), detail: e.message }); }
 }
 
 async function runde() {
   let stand;
   try { stand = await quelle.stand(); }
-  catch (e) { console.error(e); stand = { grund: 'Daten nicht lesbar: ' + (e.code || e.message), projekte: null }; }
+  catch (e) { console.error(e); stand = { grund: txt('Daten nicht lesbar: {grund}', { grund: e.code || e.message }), projekte: null }; }
   if (stand.projekte) letzter = stand;
   if (!fenster) return;
   fenster.webContents.send('stand', stand);
@@ -81,7 +90,7 @@ function oeffne() {
   fenster.once('ready-to-show', () => fenster.show());
   fenster.on('close', () => { if (!fenster.isFullScreen() && !fenster.isMinimized()) sichere({ lage: fenster.getNormalBounds() }); });
   fenster.on('closed', () => { fenster = null; });
-  fenster.loadFile(path.join(__dirname, 'fenster', 'index.html'));
+  ladeSeite();
 }
 
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -94,7 +103,7 @@ else {
   app.whenReady().then(() => {
     app.setAppUserModelId('Agentenwerk');
     Menu.setApplicationMenu(null);
-    ladeEinstellungen(); oeffne(); runde();
+    ladeEinstellungen(); ladeSprache(); oeffne(); runde();
     if (!app.isPackaged && process.env.AGENTENWERK_PRUEFUNG) require(process.env.AGENTENWERK_PRUEFUNG)({ app, fenster });
   });
 }

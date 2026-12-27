@@ -47,7 +47,7 @@ static class Ressourcen
         return Block("VS_VERSION_INFO", fest, fest.Length, 0,
             Block("StringFileInfo", null, 0, 1, Block("040704b0", null, 0, 1,
                 Text("FileDescription", "Agentenwerk"), Text("ProductName", "Agentenwerk"), Text("FileVersion", version), Text("ProductVersion", version),
-                Text("InternalName", "Agentenwerk"), Text("OriginalFilename", "Agentenwerk.exe"), Text("LegalCopyright", "Enthält Electron (MIT) und Chromium, siehe LICENSE-Dateien"))),
+                Text("InternalName", "Agentenwerk"), Text("OriginalFilename", "Agentenwerk.exe"), Text("LegalCopyright", "MIT License. Contains Electron (MIT) and Chromium, see LICENSE files."))),
             Block("VarFileInfo", null, 0, 1, Block("Translation", new byte[] { 0x07, 0x04, 0xb0, 0x04 }, 4, 0)));
     }
 

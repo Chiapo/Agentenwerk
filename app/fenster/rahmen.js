@@ -1,10 +1,11 @@
 // Bildschleife, Größe, Maus, Auswahl und die Verbindung zum Hauptprozess.
 function runApp(variant) {
+  const { txt } = Sprache;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const out = document.getElementById('bild'), src = document.createElement('canvas');
   let crt;
   try { crt = new CRT(out, Object.assign({}, variant.crt, calm ? { noise: 0 } : {})); }
-  catch (e) { const p = document.createElement('p'); p.id = 'fehler'; p.textContent = 'Die Grafik lässt sich nicht starten: ' + e.message; document.body.append(p); throw e; }
+  catch (e) { const p = document.createElement('p'); p.id = 'fehler'; p.textContent = txt('Die Grafik lässt sich nicht starten: {grund}', { grund: e.message }); document.body.append(p); throw e; }
   // Nach einem Treiber-Reset ist das WebGL-Bild verloren, erst ein Neuladen bringt es zurück.
   out.addEventListener('webglcontextlost', () => werk.tat('neuladen'));
   const app = window.__app = { ctx: src.getContext('2d'), W: 0, H: 0, t: 0, dt: 0, hits: [], hover: null, selected: null, mouse: { x: -99, y: -99 }, crt, calm };
@@ -55,6 +56,7 @@ function runApp(variant) {
   out.addEventListener('dblclick', () => { if (!under()) werk.tat('vollbild'); });
   out.addEventListener('wheel', e => { e.preventDefault(); variant.wheel(app, e.deltaY); }, { passive: false });
   addEventListener('contextmenu', e => { e.preventDefault(); werk.tat('menue'); });
+  for (const b of document.querySelectorAll('#knoepfe button')) b.title = b.ariaLabel = txt(b.title);
   document.getElementById('knoepfe').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { werk.tat(b.dataset.tat); b.blur(); } });
   addEventListener('keydown', e => {
     if (e.key === 'Escape') { if (app.selected) app.selected = null; else werk.tat('fenster'); }

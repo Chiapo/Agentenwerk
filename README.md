@@ -1,5 +1,7 @@
 # Agentenwerk
 
+**Deutsch** | [English](README.en.md)
+
 Eine Windows-App, die zeigt, was deine Claude-Code-Agents gerade tun. Als Retro-Fabrik, gesehen durch einen alten Röhrenfernseher.
 
 ![Agentenwerk mit Beispieldaten](vorschau/agentenwerk.jpg)
@@ -22,9 +24,11 @@ Eine Windows-App, die zeigt, was deine Claude-Code-Agents gerade tun. Als Retro-
 | Klick auf Titelschild, Rolltor oder roten Hinweis | öffnet den Chat in der Claude-App |
 | Klick auf einen Roboter | Kamera folgt ihm, `Esc` löst sie |
 | Mausrad | durch die Stockwerke scrollen |
-| Rechtsklick | Einstellungen, zum Beispiel immer im Vordergrund oder Autostart |
+| Rechtsklick | Einstellungen, zum Beispiel Sprache, immer im Vordergrund oder Autostart |
 | `C` | Röhreneffekt stark, leicht oder aus |
 | `F11` | Vollbild |
+
+Die App folgt der Sprache von Windows: Deutsch auf deutschen Systemen, sonst Englisch. In den Einstellungen kannst du das ändern.
 
 ## Starten
 
@@ -58,3 +62,7 @@ Tests laufen mit `npm test`. Eine Setup-Datei baut `npm run bauen`, sie liegt da
 - Cloud-Sitzungen tauchen nicht auf, nur Sitzungen auf diesem PC.
 - Sitzungen im Terminal werden angezeigt, lassen sich aber nicht per Klick öffnen.
 - Agentenwerk ist ein privates Projekt und hat nichts mit Anthropic zu tun.
+
+## Lizenz
+
+[MIT](LICENSE)

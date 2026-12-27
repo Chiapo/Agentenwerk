@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -13,6 +14,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Win32;
+
+static class Sprache
+{
+    static readonly bool Deutsch = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de";
+    public static string T(string de, string en) { return Deutsch ? de : en; }
+}
 
 static class Werk
 {
@@ -40,7 +47,7 @@ static class Werk
     {
         foreach (var p in Laufende()) if (p.MainWindowHandle != IntPtr.Zero) p.CloseMainWindow();
         for (int i = 0; i < 50 && Laufende().Count > 0; i++) Thread.Sleep(100);
-        if (Laufende().Count > 0) throw new IOException("Agentenwerk läuft noch. Bitte schließe es und versuche es noch einmal.");
+        if (Laufende().Count > 0) throw new IOException(Sprache.T("Agentenwerk läuft noch. Bitte schließe es und versuche es noch einmal.", "Agentenwerk is still running. Please close it and try again."));
     }
 
     // Gelöscht wird nur, was das Setup selbst angelegt und in der Liste vermerkt hat.
@@ -64,7 +71,7 @@ static class Werk
     static string Innen(string ordner, string teil)
     {
         var p = Path.GetFullPath(Path.Combine(ordner, teil));
-        if (!p.StartsWith(Path.GetFullPath(ordner) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Ungültiger Pfad: " + teil);
+        if (!p.StartsWith(Path.GetFullPath(ordner) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException(Sprache.T("Ungültiger Pfad: ", "Invalid path: ") + teil);
         return p;
     }
 
@@ -72,7 +79,7 @@ static class Werk
     {
         dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell", true));
         dynamic l = shell.CreateShortcut(datei);
-        l.TargetPath = Exe; l.WorkingDirectory = Ordner; l.IconLocation = Exe + ",0"; l.Description = "Zeigt, woran deine Claude-Code-Agents arbeiten"; l.Save();
+        l.TargetPath = Exe; l.WorkingDirectory = Ordner; l.IconLocation = Exe + ",0"; l.Description = Sprache.T("Zeigt, woran deine Claude-Code-Agents arbeiten", "Shows what your Claude Code agents are working on"); l.Save();
     }
 
     public static void Installieren(bool tisch, Action<int> fortschritt)
@@ -91,7 +98,7 @@ static class Werk
                 if (!File.Exists(Path.Combine(Ordner, Liste)))
                 {
                     var fremd = namen.FirstOrDefault(n => File.Exists(Innen(Ordner, n)));
-                    if (fremd != null) throw new IOException("In " + Ordner + " liegt schon eine fremde Datei " + fremd + ". Es wurde nichts verändert.");
+                    if (fremd != null) throw new IOException(string.Format(Sprache.T("In {0} liegt schon eine fremde Datei {1}. Es wurde nichts verändert.", "{0} already contains an unrelated file {1}. Nothing was changed."), Ordner, fremd));
                 }
                 foreach (var x in teile) summe += x.Length;
                 Directory.CreateDirectory(neu);
@@ -145,14 +152,14 @@ static class Programm
         // Ein laufendes Programm kann sich nicht selbst löschen, deshalb arbeitet eine Kopie im Temp-Ordner weiter.
         if (!a.Contains("/kopie"))
         {
-            if (!still && MessageBox.Show("Agentenwerk von diesem PC entfernen?\n\nDeine Claude-Code-Daten bleiben unberührt.", Werk.Name, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            if (!still && MessageBox.Show(Sprache.T("Agentenwerk von diesem PC entfernen?\n\nDeine Claude-Code-Daten bleiben unberührt.", "Remove Agentenwerk from this PC?\n\nYour Claude Code data stays untouched."), Werk.Name, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             var kopie = Path.Combine(Path.GetTempPath(), "Agentenwerk-Deinstallieren.exe");
             File.Copy(Assembly.GetExecutingAssembly().Location, kopie, true);
             Process.Start(new ProcessStartInfo(kopie, "/kopie" + (still ? " /still" : "")) { UseShellExecute = false, WorkingDirectory = Path.GetTempPath() });
             return;
         }
         Thread.Sleep(800);
-        try { Werk.Deinstallieren(); if (!still) MessageBox.Show("Agentenwerk wurde entfernt.", Werk.Name); }
+        try { Werk.Deinstallieren(); if (!still) MessageBox.Show(Sprache.T("Agentenwerk wurde entfernt.", "Agentenwerk has been removed."), Werk.Name); }
         catch (Exception e) { Environment.ExitCode = 1; if (still) Console.Error.WriteLine(e.Message); else MessageBox.Show(e.Message, Werk.Name, MessageBoxButtons.OK, MessageBoxIcon.Error); }
     }
 }
@@ -170,10 +177,10 @@ class Fenster : Form
         BackColor = Nacht; ForeColor = Creme; Font = new Font("Segoe UI", 10f); Icon = Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
         bild = new Icon(Icon, 16, 16).ToBitmap();
         var titel = new Label { Text = Werk.Name, Font = new Font("Segoe UI", 20f, FontStyle.Bold), ForeColor = Gold, AutoSize = true, Location = new Point(150, 24) };
-        text.SetBounds(154, 70, 326, 62); text.Text = "Zeigt deine Claude-Code-Agents als Retro-Fabrik.\nBraucht rund 330 MB, keine Administratorrechte.";
-        tisch.SetBounds(156, 134, 320, 26); tisch.Text = "Verknüpfung auf dem Desktop"; tisch.Checked = true;
+        text.SetBounds(154, 70, 326, 62); text.Text = Sprache.T("Zeigt deine Claude-Code-Agents als Retro-Fabrik.\nBraucht rund 330 MB, keine Administratorrechte.", "Shows your Claude Code agents as a retro factory.\nNeeds about 330 MB, no administrator rights.");
+        tisch.SetBounds(156, 134, 320, 26); tisch.Text = Sprache.T("Verknüpfung auf dem Desktop", "Desktop shortcut"); tisch.Checked = true;
         balken.SetBounds(156, 138, 320, 16); balken.Visible = false;
-        los.SetBounds(336, 182, 140, 34); los.Text = "Installieren"; los.FlatStyle = FlatStyle.Flat; los.BackColor = Gold; los.ForeColor = Nacht; los.FlatAppearance.BorderSize = 0; los.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
+        los.SetBounds(336, 182, 140, 34); los.Text = Sprache.T("Installieren", "Install"); los.FlatStyle = FlatStyle.Flat; los.BackColor = Gold; los.ForeColor = Nacht; los.FlatAppearance.BorderSize = 0; los.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
         los.Click += Klick; AcceptButton = los;
         Controls.AddRange(new Control[] { titel, text, tisch, balken, los });
         FormClosing += (s, e) => { if (laeuft) e.Cancel = true; };
@@ -189,10 +196,10 @@ class Fenster : Form
     async void Klick(object s, EventArgs e)
     {
         if (fertig) { Process.Start(new ProcessStartInfo(Werk.Exe) { WorkingDirectory = Werk.Ordner }); Close(); return; }
-        laeuft = true; los.Enabled = false; tisch.Visible = false; balken.Visible = true; text.Text = "Wird installiert ...";
+        laeuft = true; los.Enabled = false; tisch.Visible = false; balken.Visible = true; text.Text = Sprache.T("Wird installiert ...", "Installing ...");
         var melder = new Progress<int>(p => balken.Value = p); bool aufTisch = tisch.Checked;
-        try { await Task.Run(() => Werk.Installieren(aufTisch, ((IProgress<int>)melder).Report)); fertig = true; text.Text = "Fertig. Du findest Agentenwerk im Startmenü."; los.Text = "Starten"; }
-        catch (Exception x) { text.Text = "Das hat nicht geklappt:\n" + x.Message; los.Text = "Nochmal"; tisch.Visible = true; }
+        try { await Task.Run(() => Werk.Installieren(aufTisch, ((IProgress<int>)melder).Report)); fertig = true; text.Text = Sprache.T("Fertig. Du findest Agentenwerk im Startmenü.", "Done. You will find Agentenwerk in the Start menu."); los.Text = Sprache.T("Starten", "Launch"); }
+        catch (Exception x) { text.Text = Sprache.T("Das hat nicht geklappt:\n", "That did not work:\n") + x.Message; los.Text = Sprache.T("Nochmal", "Try again"); tisch.Visible = true; }
         balken.Visible = false; laeuft = false; los.Enabled = true;
     }
 }

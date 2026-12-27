@@ -14,6 +14,7 @@ fs.cpSync(path.join(app, 'node_modules', 'electron', 'dist'), paket, { recursive
 fs.renameSync(path.join(paket, 'electron.exe'), path.join(paket, 'Agentenwerk.exe'));
 const ziel = path.join(paket, 'resources', 'app');
 for (const f of ['main.js', 'preload.js', 'quelle.js', 'demo-quelle.js', 'icon.ico', 'fenster']) fs.cpSync(path.join(app, f), path.join(ziel, f), { recursive: true });
+fs.cpSync(path.join(app, '..', 'LICENSE'), path.join(ziel, 'LICENSE'));
 fs.writeFileSync(path.join(ziel, 'package.json'), JSON.stringify({ name: 'agentenwerk', productName: 'Agentenwerk', version, main: 'main.js' }));
 
 csc('ressourcen.exe', 'ressourcen.cs');

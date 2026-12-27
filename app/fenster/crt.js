@@ -5,7 +5,7 @@ class CRT {
     this.k = 1; this.on = 1;
     this.canvas = canvas;
     const gl = this.gl = canvas.getContext('webgl', { antialias: false, alpha: false });
-    if (!gl) throw new Error('WebGL ist nicht verfügbar. Ohne WebGL gibt es kein Röhrenbild.');
+    if (!gl) throw new Error(Sprache.txt('WebGL ist nicht verfügbar. Ohne WebGL gibt es kein Röhrenbild.'));
     const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
     this.pCopy = this.program(VS, `precision highp float;varying vec2 v;uniform sampler2D uTex,uPrev;uniform vec2 uSrc;uniform float uPersist,uLevels;
       float bayer(vec2 p){p=mod(floor(p),4.);float a=mod(p.x,2.)*2.+mod(p.y,2.)*3.;a-=step(4.5,a)*4.;vec2 q=floor(p/2.);float b=q.x*2.+q.y*3.;b-=step(4.5,b)*4.;return(a*4.+b+.5)/16.;}
